@@ -8,7 +8,7 @@ Reproducible macOS developer tooling for a clean-machine setup. It deliberately 
 2. Install Homebrew through the official instructions at [brew.sh](https://brew.sh).
 3. Copy `config.env.example` to `config.env` and verify the Git identity and maintenance schedule.
 4. Run `./setup.sh`. The first run installs the Brewfile packages; subsequent runs converge the machine to the declared state.
-5. Authenticate `gh` and create a fresh SSH key through 1Password or your preferred secret-management process. Do not copy old private keys.
+5. Authenticate GitHub CLI with `gh auth login --web --git-protocol https`, then rerun `./setup.sh` if setup stopped because authentication was missing. Use HTTPS Git remotes with GitHub CLI authentication; this setup does not create or manage SSH keys.
 
 ## Entry point and helpers
 
@@ -20,6 +20,7 @@ Reproducible macOS developer tooling for a clean-machine setup. It deliberately 
 - `mole`, a command-line cleanup utility for reviewing reclaimable macOS space
 - A weekly local `launchd` job that runs `brew update`, `brew upgrade`, and `brew cleanup`
 - Git identity only after package installation; until then Git cannot infer an identity
+- GitHub CLI authentication checks for `github.com`; credential entry remains interactive through `gh auth login`
 - CI checks for shell syntax, shell quality, Brewfile syntax, and declared package availability
 
 ## Security limits

@@ -23,6 +23,18 @@ fi
 
 brew bundle --file "$repo_dir/Brewfile"
 
+if ! command -v gh >/dev/null 2>&1; then
+  echo "GitHub CLI (gh) is not available after Homebrew installation."
+  echo "Install it with: brew install gh"
+  exit 1
+fi
+
+if ! gh auth status --hostname github.com >/dev/null 2>&1; then
+  echo "GitHub CLI is not authenticated for github.com."
+  echo "Run 'gh auth login --web --git-protocol https' interactively, then rerun ./setup.sh."
+  exit 1
+fi
+
 if [[ ! -f "$config_file" ]]; then
   cp "$repo_dir/config.env.example" "$config_file"
   echo "Created config.env. Review it, then run this script again."
