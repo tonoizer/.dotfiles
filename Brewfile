@@ -1,0 +1,20 @@
+# Command-line development tooling
+brew "azure-cli"
+brew "gh"
+brew "node"
+brew "mole"
+brew "shellcheck"
+brew "sonar-scanner"
+
+# Desktop applications
+cask "chatgpt"
+cask "claude-code"
+cask "codex"
+cask "copilot-cli"
+cask "dotnet-sdk"
+cask "git-credential-manager"
+cask "github-copilot-app"
+cask "rancher"
+cask "slack"
+cask "spotify"
+cask "warp"
