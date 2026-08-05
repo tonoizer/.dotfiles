@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# User-facing entry point: install and configure the complete bootstrap in order.
+# Keeping this orchestration at the repository root gives first-time users one safe command.
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 config_file="$repo_dir/config.env"
 
@@ -40,4 +42,3 @@ git config --local --unset-all user.email 2>/dev/null || true
 
 "$repo_dir/scripts/install-brew-launch-agent.sh" "$config_file"
 "$repo_dir/scripts/check.sh"
-

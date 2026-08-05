@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Internal validation helper: share the same shell and Brewfile checks between setup and CI.
+# Keeping checks here prevents the root entry point and workflow from drifting apart.
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 for script in "$repo_dir/setup.sh" "$repo_dir/scripts/"*.sh; do
@@ -17,4 +19,3 @@ fi
 
 git config --global --get user.useConfigOnly | grep -qx true
 echo "Bootstrap checks passed."
-

@@ -10,6 +10,10 @@ Reproducible macOS developer tooling for a clean-machine setup. It deliberately 
 4. Run `./setup.sh`. The first run installs the Brewfile packages; subsequent runs converge the machine to the declared state.
 5. Authenticate `gh` and create a fresh SSH key through 1Password or your preferred secret-management process. Do not copy old private keys.
 
+## Entry point and helpers
+
+`setup.sh` is the single root-level entry point so a new machine has one documented command that performs provisioning in the required order. The scripts under `scripts/` are internal, reusable helpers for scheduled maintenance, launchd installation, and shared validation; they are called by setup or CI rather than serving as separate setup paths.
+
 ## What it automates
 
 - Homebrew packages and applications from `Brewfile`
@@ -29,3 +33,9 @@ No automation can guarantee that a third-party package is free of vulnerabilitie
 ```bash
 ./scripts/check.sh
 ```
+
+## Commits and releases
+
+Use [Conventional Commits](https://www.conventionalcommits.org/), such as `feat: add a package` or `fix: correct the maintenance schedule`. A `feat` creates a minor release, a `fix` creates a patch release, and `BREAKING CHANGE:` creates a major release.
+
+Every push to `main` runs Release Please, which creates or updates a release pull request with the changelog and version. Merging that release pull request creates the version tag and publishes the GitHub Release. Do not create release tags manually.

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Internal configuration helper: install the user's weekly Homebrew launchd job.
+# It remains under scripts/ because setup.sh owns the overall provisioning sequence.
 config_file="${1:?config file is required}"
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=/dev/null
@@ -48,4 +50,3 @@ PLIST
 launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist"
 echo "Installed weekly Homebrew maintenance."
-
