@@ -15,7 +15,7 @@ DOT_MAINTENANCE_SCRIPT="$DOT_ROOT/scripts/brew-maintenance.sh"
 # shellcheck disable=SC2034
 DOT_MAINTENANCE_LINK="$HOME/.local/bin/mac-bootstrap-brew-maintenance"
 # shellcheck disable=SC2034
-DOT_COMPONENT_ORDER="homebrew github git brew-maintenance"
+DOT_COMPONENT_ORDER="homebrew github git brew-maintenance agent-skills"
 
 dot_info() {
   printf '%s\n' "$*"

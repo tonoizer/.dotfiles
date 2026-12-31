@@ -21,7 +21,7 @@ Reproducible macOS developer tooling for a clean-machine setup. It restores tool
 ./dot/bin/dot help
 ```
 
-`init`, `update`, and `doctor` accept `--only <comp1,comp2>` and `--skip <comp1,comp2>`. Components are `homebrew`, `github`, `git`, and `brew-maintenance`. `dot doctor` is read-only and exits 1 when a required check fails.
+`init`, `update`, and `doctor` accept `--only <comp1,comp2>` and `--skip <comp1,comp2>`. Components are `homebrew`, `github`, `git`, `brew-maintenance`, and `agent-skills`. `dot doctor` is read-only and exits 1 when a required check fails.
 
 ## What it automates
 
@@ -30,7 +30,22 @@ Reproducible macOS developer tooling for a clean-machine setup. It restores tool
 - A weekly local `launchd` job labeled `com.kevinbeier.mac-bootstrap.brew-maintenance` that runs `brew update`, `brew upgrade`, and `brew cleanup`
 - Git identity from ignored `config.env` after package installation
 - GitHub CLI authentication checks for `github.com`; credential entry stays interactive through `gh auth login`
-- CI checks for shell syntax, shell quality, Brewfile syntax, and declared package availability
+- Five lean agent skills copied to `~/.agents/skills` (Cursor, Codex, Copilot) and `~/.claude/skills` (Claude Code)
+- CI checks for shell syntax, shell quality, Brewfile syntax, declared package availability, and the skill directory symlinks
+
+## Agent skills
+
+Canonical skills live in `.agents/skills`. `.cursor/skills` and `.claude/skills` are directory symlinks to `../.agents/skills`.
+
+| Skill | Purpose |
+| --- | --- |
+| `grill-me` | Decision interview, one question at a time |
+| `create-pr` | Verify, commit, push, and open a ready-for-review PR |
+| `split-to-prs` | Split work with a backup branch and reviewable PRs |
+| `manager` | Fresh builder/reviewer/fix sessions, worktree isolation, capped review loops |
+| `issue-triage` | Read-only issue and PR triage |
+
+Install or refresh them with `./dot/bin/dot init --only agent-skills` or `./scripts/install-skills.sh`. Preview with `./scripts/install-skills.sh --dry-run`. The installer records `.agent-workflow-pack.manifest` so removed pack skills are pruned without touching unrelated user skills. It also removes only the 26 known legacy Claude command wrappers when those files are still short skill wrappers.
 
 ## Security limits
 
@@ -42,6 +57,7 @@ No automation can guarantee that a third-party package is free of vulnerabilitie
 
 ```bash
 ./scripts/check.sh
+./scripts/install-skills.sh --help
 ./dot/bin/dot doctor
 ```
 

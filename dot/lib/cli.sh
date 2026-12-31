@@ -10,6 +10,8 @@ source "$DOT_LIB/components/github.sh"
 source "$DOT_LIB/components/git.sh"
 # shellcheck source=components/brew-maintenance.sh disable=SC1091
 source "$DOT_LIB/components/brew-maintenance.sh"
+# shellcheck source=components/agent-skills.sh disable=SC1091
+source "$DOT_LIB/components/agent-skills.sh"
 
 dot_usage() {
   cat <<'EOF'
@@ -25,7 +27,7 @@ Options for init, update, and doctor:
   --only <comp1,comp2>   Run only the named components
   --skip <comp1,comp2>   Skip the named components
 
-Components: homebrew, github, git, brew-maintenance
+Components: homebrew, github, git, brew-maintenance, agent-skills
 EOF
 }
 
