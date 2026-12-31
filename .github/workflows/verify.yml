@@ -16,12 +16,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validate shell syntax
         run: |
-          bash -n setup.sh scripts/*.sh
+          bash -n setup.sh dot/bin/dot scripts/*.sh dot/lib/*.sh dot/lib/components/*.sh
       - name: Lint shell scripts
         run: |
           brew install shellcheck
-          shellcheck setup.sh scripts/*.sh
+          shellcheck -x setup.sh dot/bin/dot scripts/*.sh dot/lib/*.sh dot/lib/components/*.sh
+      - name: Run repository checks
+        run: ./scripts/check.sh
       - name: Validate Brewfile syntax
-        run: ruby -c Brewfile
+        run: ruby -c packages/bundle
       - name: Verify declared Homebrew dependencies
-        run: brew bundle list --all --file Brewfile
+        run: brew bundle list --all --file packages/bundle

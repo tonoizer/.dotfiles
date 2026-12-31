@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# CLI entry point: resolve the repository root, load the libraries, and dispatch.
+# Keeping path discovery here lets setup.sh and a direct `dot/bin/dot` call share one implementation.
+dot_bin_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOT_ROOT="$(cd "$dot_bin_dir/../.." && pwd)"
+DOT_LIB="$DOT_ROOT/dot/lib"
+
+# Dynamic library paths are resolved from this script's location.
+# shellcheck source=../lib/common.sh disable=SC1091
+source "$DOT_LIB/common.sh"
+# shellcheck source=../lib/cli.sh disable=SC1091
+source "$DOT_LIB/cli.sh"
+
+dot_main "$@"

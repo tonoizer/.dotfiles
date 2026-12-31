@@ -1,21 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Internal validation helper: share the same shell and Brewfile checks between setup and CI.
-# Keeping checks here prevents the root entry point and workflow from drifting apart.
+# Repository validation helper: share shell, ShellCheck, and Brewfile checks between local use and CI.
+# Machine health belongs to `dot doctor`; this script stays runnable on a clean checkout.
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for script in "$repo_dir/setup.sh" "$repo_dir/scripts/"*.sh; do
+shell_files=(
+  "$repo_dir/setup.sh"
+  "$repo_dir/dot/bin/dot"
+  "$repo_dir/scripts/"*.sh
+  "$repo_dir/dot/lib/"*.sh
+  "$repo_dir/dot/lib/components/"*.sh
+)
+
+for script in "${shell_files[@]}"; do
   bash -n "$script"
 done
 
 if command -v shellcheck >/dev/null 2>&1; then
-  shellcheck "$repo_dir/setup.sh" "$repo_dir/scripts/"*.sh
+  shellcheck -x "${shell_files[@]}"
+else
+  echo "shellcheck is required for repository checks." >&2
+  exit 1
+fi
+
+if [[ ! -f "$repo_dir/packages/bundle" ]]; then
+  echo "Missing packages/bundle." >&2
+  exit 1
+fi
+
+if command -v ruby >/dev/null 2>&1; then
+  ruby -c "$repo_dir/packages/bundle" >/dev/null
 fi
 
 if command -v brew >/dev/null 2>&1; then
-  brew bundle check --file "$repo_dir/Brewfile" || true
+  brew bundle list --all --file "$repo_dir/packages/bundle" >/dev/null
 fi
 
-git config --global --get user.useConfigOnly | grep -qx true
 echo "Bootstrap checks passed."
