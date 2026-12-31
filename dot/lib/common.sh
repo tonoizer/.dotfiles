@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Shared paths and helpers for the lean dot CLI.
+# Components read these values instead of hard-coding repository locations.
+
+# These values are read by cli.sh and the component scripts after this file is sourced.
+# shellcheck disable=SC2034
+DOT_BUNDLE_FILE="$DOT_ROOT/packages/bundle"
+DOT_CONFIG_FILE="${DOT_CONFIG_FILE:-$DOT_ROOT/config.env}"
+# shellcheck disable=SC2034
+DOT_CONFIG_EXAMPLE="$DOT_ROOT/config.env.example"
+# shellcheck disable=SC2034
+DOT_MAINTENANCE_LABEL="com.kevinbeier.mac-bootstrap.brew-maintenance"
+# shellcheck disable=SC2034
+DOT_MAINTENANCE_SCRIPT="$DOT_ROOT/scripts/brew-maintenance.sh"
+# shellcheck disable=SC2034
+DOT_MAINTENANCE_LINK="$HOME/.local/bin/mac-bootstrap-brew-maintenance"
+# shellcheck disable=SC2034
+DOT_COMPONENT_ORDER="homebrew github git brew-maintenance"
+
+dot_info() {
+  printf '%s\n' "$*"
+}
+
+dot_error() {
+  printf '%s\n' "$*" >&2
+}
+
+dot_have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+dot_is_darwin() {
+  [[ "$(uname -s)" == "Darwin" ]]
+}
+
+dot_load_config() {
+  if [[ ! -f "$DOT_CONFIG_FILE" ]]; then
+    return 1
+  fi
+  # config.env is machine-local and intentionally untracked.
+  # shellcheck source=/dev/null
+  source "$DOT_CONFIG_FILE"
+}
+
+dot_component_fn() {
+  local name="$1"
+  local phase="$2"
+  local underscored
+  underscored="$(printf '%s' "$name" | tr '-' '_')"
+  printf 'component_%s_%s' "$underscored" "$phase"
+}
