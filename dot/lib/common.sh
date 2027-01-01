@@ -3,7 +3,7 @@
 
 # These values are read by cli.sh and the component scripts after this file is sourced.
 # shellcheck disable=SC2034
-DOT_BUNDLE_FILE="$DOT_ROOT/packages/bundle"
+DOT_BUNDLE_FILE="$DOT_ROOT/Brewfile"
 DOT_CONFIG_FILE="${DOT_CONFIG_FILE:-$DOT_ROOT/config.env}"
 # shellcheck disable=SC2034
 DOT_CONFIG_EXAMPLE="$DOT_ROOT/config.env.example"

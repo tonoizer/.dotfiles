@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Homebrew component: require the official brew install, then converge packages/bundle.
+# Homebrew component: require the official brew install, then converge Brewfile.
 
 component_homebrew_require_brew() {
   if dot_is_darwin && ! xcode-select -p >/dev/null 2>&1; then
@@ -38,10 +38,10 @@ component_homebrew_doctor() {
 
   # Fail closed: missing declared packages are a critical doctor failure.
   if ! brew bundle check --file "$DOT_BUNDLE_FILE"; then
-    dot_error "Homebrew packages from packages/bundle are missing or unsatisfied."
+    dot_error "Homebrew packages from Brewfile are missing or unsatisfied."
     status=1
   else
-    dot_info "Homebrew and packages/bundle are satisfied."
+    dot_info "Homebrew and Brewfile are satisfied."
   fi
 
   return "$status"
