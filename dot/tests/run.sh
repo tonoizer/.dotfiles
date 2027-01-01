@@ -81,12 +81,12 @@ source "$DOT_LIB/components/apt.sh"
 
 parsed_apt="$(dot_parse_apt_list "$repo_dir/packages/apt")"
 for expected in build-essential curl fd-find gh git jq ripgrep shellcheck; do
-  if ! printf '%s\n' "$parsed_apt" | grep -qx "$expected"; then
+  if ! grep -qx "$expected" <<<"$parsed_apt"; then
     echo "packages/apt parser missed $expected" >&2
     exit 1
   fi
 done
-if printf '%s\n' "$parsed_apt" | grep -q '^#'; then
+if grep -q '^#' <<<"$parsed_apt"; then
   echo "packages/apt parser kept a comment line." >&2
   exit 1
 fi
