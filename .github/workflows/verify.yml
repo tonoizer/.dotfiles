@@ -25,6 +25,11 @@ jobs:
         run: ./scripts/check.sh
       - name: Validate Homebrew package list
         run: ruby -c packages/bundle
+      - name: Validate Git config and macOS defaults
+        run: |
+          git config --file home/.config/git/config --list >/dev/null
+          test -s home/.config/git/ignore
+          awk 'NF && $1 !~ /^#/ { if (NF < 4 || $3 !~ /^(bool|int|float|string)$/) exit 1 }' home/.config/macos/defaults.conf
       - name: Verify declared Homebrew dependencies
         run: brew bundle list --all --file packages/bundle
 
@@ -51,3 +56,8 @@ jobs:
         run: |
           test -s packages/apt
           awk 'NF && $1 !~ /^#/ { if ($1 !~ /^[a-z0-9][a-z0-9+.-]+$/) exit 1 }' packages/apt
+      - name: Validate Git config and macOS defaults
+        run: |
+          git config --file home/.config/git/config --list >/dev/null
+          test -s home/.config/git/ignore
+          awk 'NF && $1 !~ /^#/ { if (NF < 4 || $3 !~ /^(bool|int|float|string)$/) exit 1 }' home/.config/macos/defaults.conf

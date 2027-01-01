@@ -46,6 +46,50 @@ if command -v brew >/dev/null 2>&1; then
   brew bundle list --all --file "$repo_dir/packages/bundle" >/dev/null
 fi
 
+if [[ ! -f "$repo_dir/home/.config/git/config" ]]; then
+  echo "Missing home/.config/git/config." >&2
+  exit 1
+fi
+if [[ ! -f "$repo_dir/home/.config/git/ignore" ]]; then
+  echo "Missing home/.config/git/ignore." >&2
+  exit 1
+fi
+if ! git config --file "$repo_dir/home/.config/git/config" --list >/dev/null; then
+  echo "home/.config/git/config is not valid Git config syntax." >&2
+  exit 1
+fi
+if git config --file "$repo_dir/home/.config/git/config" --get user.name >/dev/null 2>&1 \
+  || git config --file "$repo_dir/home/.config/git/config" --get user.email >/dev/null 2>&1; then
+  echo "home/.config/git/config must not contain user.name or user.email." >&2
+  exit 1
+fi
+
+if [[ ! -f "$repo_dir/home/.config/macos/defaults.conf" ]]; then
+  echo "Missing home/.config/macos/defaults.conf." >&2
+  exit 1
+fi
+
+# DOT_ROOT is read by common.sh after this file is sourced.
+# shellcheck disable=SC2034
+DOT_ROOT="$repo_dir"
+# Dynamic library paths are resolved from the repository root.
+# shellcheck source=/dev/null
+source "$repo_dir/dot/lib/common.sh"
+# shellcheck source=/dev/null
+source "$repo_dir/dot/lib/components/macos-defaults.sh"
+if ! parsed_defaults="$(dot_parse_macos_defaults "$repo_dir/home/.config/macos/defaults.conf")"; then
+  echo "home/.config/macos/defaults.conf failed DOMAIN KEY TYPE VALUE validation." >&2
+  exit 1
+fi
+if ! grep -q $'^NSGlobalDomain\tAppleShowAllExtensions\tbool\ttrue$' <<<"$parsed_defaults"; then
+  echo "home/.config/macos/defaults.conf must enable AppleShowAllExtensions." >&2
+  exit 1
+fi
+if ! grep -q $'^com.apple.dock\tautohide\tbool\ttrue$' <<<"$parsed_defaults"; then
+  echo "home/.config/macos/defaults.conf must enable Dock autohide." >&2
+  exit 1
+fi
+
 if [[ ! -f "$repo_dir/packages/apt" ]]; then
   echo "Missing packages/apt." >&2
   exit 1
