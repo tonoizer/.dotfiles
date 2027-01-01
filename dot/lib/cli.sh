@@ -4,6 +4,8 @@
 # Dynamic component paths are resolved from DOT_LIB at runtime.
 # shellcheck source=components/homebrew.sh disable=SC1091
 source "$DOT_LIB/components/homebrew.sh"
+# shellcheck source=components/apt.sh disable=SC1091
+source "$DOT_LIB/components/apt.sh"
 # shellcheck source=components/github.sh disable=SC1091
 source "$DOT_LIB/components/github.sh"
 # shellcheck source=components/git.sh disable=SC1091
@@ -27,7 +29,7 @@ Options for init, update, and doctor:
   --only <comp1,comp2>   Run only the named components
   --skip <comp1,comp2>   Skip the named components
 
-Components: homebrew, github, git, brew-maintenance, agent-skills
+Components: homebrew, apt, github, git, brew-maintenance, agent-skills
 EOF
 }
 
@@ -150,6 +152,13 @@ dot_run_phase() {
 
   for name in $DOT_COMPONENT_ORDER; do
     if ! dot_component_selected "$name"; then
+      continue
+    fi
+    if ! dot_component_supported "$name"; then
+      if [[ -n "$DOT_ONLY" ]]; then
+        dot_error "Component '$name' is not available on this platform."
+        return 1
+      fi
       continue
     fi
     ran=1

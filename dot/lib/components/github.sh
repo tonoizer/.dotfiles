@@ -3,7 +3,7 @@
 
 component_github_require_cli() {
   if ! dot_have gh; then
-    dot_error "GitHub CLI (gh) is not available. Install it with Homebrew, then retry."
+    dot_error "GitHub CLI (gh) is not available. Install gh, then retry."
     return 1
   fi
 }

@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  shell-and-brewfile:
+  macos:
     runs-on: macos-latest
     steps:
       - name: Check out repository
@@ -23,7 +23,31 @@ jobs:
           shellcheck -x dot/bin/dot scripts/check.sh dot/lib/*.sh dot/lib/components/*.sh dot/tests/*.sh
       - name: Run repository checks
         run: ./scripts/check.sh
-      - name: Validate Brewfile syntax
-        run: ruby -c Brewfile
+      - name: Validate Homebrew package list
+        run: ruby -c packages/bundle
       - name: Verify declared Homebrew dependencies
-        run: brew bundle list --all --file Brewfile
+        run: brew bundle list --all --file packages/bundle
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install check tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ruby shellcheck
+      - name: Validate shell syntax
+        run: |
+          bash -n dot/bin/dot scripts/check.sh dot/lib/*.sh dot/lib/components/*.sh dot/tests/*.sh
+      - name: Lint shell scripts
+        run: |
+          shellcheck -x dot/bin/dot scripts/check.sh dot/lib/*.sh dot/lib/components/*.sh dot/tests/*.sh
+      - name: Run repository checks
+        run: ./scripts/check.sh
+      - name: Validate Homebrew package list
+        run: ruby -c packages/bundle
+      - name: Validate apt package list
+        run: |
+          test -s packages/apt
+          awk 'NF && $1 !~ /^#/ { if ($1 !~ /^[a-z0-9][a-z0-9+.-]+$/) exit 1 }' packages/apt

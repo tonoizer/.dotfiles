@@ -31,17 +31,42 @@ else
   exit 1
 fi
 
-if [[ ! -f "$repo_dir/Brewfile" ]]; then
-  echo "Missing Brewfile." >&2
+if [[ ! -f "$repo_dir/packages/bundle" ]]; then
+  echo "Missing packages/bundle." >&2
   exit 1
 fi
 
-if command -v ruby >/dev/null 2>&1; then
-  ruby -c "$repo_dir/Brewfile" >/dev/null
+if ! command -v ruby >/dev/null 2>&1; then
+  echo "ruby is required to validate packages/bundle." >&2
+  exit 1
 fi
+ruby -c "$repo_dir/packages/bundle" >/dev/null
 
 if command -v brew >/dev/null 2>&1; then
-  brew bundle list --all --file "$repo_dir/Brewfile" >/dev/null
+  brew bundle list --all --file "$repo_dir/packages/bundle" >/dev/null
+fi
+
+if [[ ! -f "$repo_dir/packages/apt" ]]; then
+  echo "Missing packages/apt." >&2
+  exit 1
+fi
+
+apt_count=0
+while IFS= read -r line || [[ -n "$line" ]]; do
+  name="${line%%#*}"
+  name="${name#"${name%%[![:space:]]*}"}"
+  name="${name%"${name##*[![:space:]]}"}"
+  [[ -n "$name" ]] || continue
+  if [[ ! "$name" =~ ^[a-z0-9][a-z0-9+.-]+$ ]]; then
+    echo "Invalid Debian package name in packages/apt: $name" >&2
+    exit 1
+  fi
+  apt_count=$((apt_count + 1))
+done <"$repo_dir/packages/apt"
+
+if [[ "$apt_count" -eq 0 ]]; then
+  echo "packages/apt must list at least one package." >&2
+  exit 1
 fi
 
 for leftover in \
@@ -57,7 +82,7 @@ for leftover in \
   "$repo_dir/release-please-config.json" \
   "$repo_dir/.release-please-manifest.json" \
   "$repo_dir/.github/workflows/release-please.yml" \
-  "$repo_dir/packages"
+  "$repo_dir/Brewfile"
 do
   if [[ -e "$leftover" || -L "$leftover" ]]; then
     echo "Obsolete path still present: $leftover" >&2
