@@ -1,0 +1,15 @@
+# Debian/Ubuntu packages installed by `dot` on Linux/agent hosts (one per line).
+build-essential
+ca-certificates
+curl
+fd-find
+gh
+git
+gnupg
+jq
+python3
+ripgrep
+shellcheck
+tree
+unzip
+wget

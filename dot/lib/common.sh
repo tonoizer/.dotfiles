@@ -3,7 +3,9 @@
 
 # These values are read by cli.sh and the component scripts after this file is sourced.
 # shellcheck disable=SC2034
-DOT_BUNDLE_FILE="$DOT_ROOT/Brewfile"
+DOT_BUNDLE_FILE="$DOT_ROOT/packages/bundle"
+# shellcheck disable=SC2034
+DOT_APT_FILE="$DOT_ROOT/packages/apt"
 DOT_CONFIG_FILE="${DOT_CONFIG_FILE:-$DOT_ROOT/config.env}"
 # shellcheck disable=SC2034
 DOT_CONFIG_EXAMPLE="$DOT_ROOT/config.env.example"
@@ -16,7 +18,7 @@ DOT_MAINTENANCE_LINK="$HOME/.local/bin/mac-bootstrap-brew-maintenance"
 # shellcheck disable=SC2034
 DOT_AGENT_SKILLS_SOURCE="$DOT_ROOT/home/.agents/skills"
 # shellcheck disable=SC2034
-DOT_COMPONENT_ORDER="homebrew github git brew-maintenance agent-skills"
+DOT_COMPONENT_ORDER="homebrew apt github git brew-maintenance agent-skills"
 
 dot_info() {
   printf '%s\n' "$*"
@@ -32,6 +34,28 @@ dot_have() {
 
 dot_is_darwin() {
   [[ "$(uname -s)" == "Darwin" ]]
+}
+
+dot_is_linux() {
+  [[ "$(uname -s)" == "Linux" ]]
+}
+
+dot_component_supported() {
+  local name="$1"
+  case "$name" in
+    homebrew|brew-maintenance)
+      dot_is_darwin
+      ;;
+    apt)
+      dot_is_linux && dot_have apt-get
+      ;;
+    github|git|agent-skills)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
 }
 
 dot_load_config() {
