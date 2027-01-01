@@ -10,7 +10,7 @@ component_brew_maintenance_enabled() {
 }
 
 component_brew_maintenance_init() {
-  "$DOT_ROOT/scripts/install-brew-launch-agent.sh" "$DOT_CONFIG_FILE"
+  "$DOT_ROOT/dot/lib/install-brew-launch-agent.sh" "$DOT_CONFIG_FILE"
 }
 
 component_brew_maintenance_update() {

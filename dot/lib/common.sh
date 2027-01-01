@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Shared paths and helpers for the lean dot CLI.
-# Components read these values instead of hard-coding repository locations.
 
 # These values are read by cli.sh and the component scripts after this file is sourced.
 # shellcheck disable=SC2034
@@ -11,9 +10,11 @@ DOT_CONFIG_EXAMPLE="$DOT_ROOT/config.env.example"
 # shellcheck disable=SC2034
 DOT_MAINTENANCE_LABEL="com.kevinbeier.mac-bootstrap.brew-maintenance"
 # shellcheck disable=SC2034
-DOT_MAINTENANCE_SCRIPT="$DOT_ROOT/scripts/brew-maintenance.sh"
+DOT_MAINTENANCE_SCRIPT="$DOT_ROOT/dot/lib/brew-maintenance.sh"
 # shellcheck disable=SC2034
 DOT_MAINTENANCE_LINK="$HOME/.local/bin/mac-bootstrap-brew-maintenance"
+# shellcheck disable=SC2034
+DOT_AGENT_SKILLS_SOURCE="$DOT_ROOT/home/.agents/skills"
 # shellcheck disable=SC2034
 DOT_COMPONENT_ORDER="homebrew github git brew-maintenance agent-skills"
 
