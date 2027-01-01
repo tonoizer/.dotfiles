@@ -16,11 +16,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validate shell syntax
         run: |
-          bash -n setup.sh dot/bin/dot scripts/*.sh dot/lib/*.sh dot/lib/components/*.sh
+          bash -n dot/bin/dot scripts/check.sh dot/lib/*.sh dot/lib/components/*.sh dot/tests/*.sh
       - name: Lint shell scripts
         run: |
           brew install shellcheck
-          shellcheck -x setup.sh dot/bin/dot scripts/*.sh dot/lib/*.sh dot/lib/components/*.sh
+          shellcheck -x dot/bin/dot scripts/check.sh dot/lib/*.sh dot/lib/components/*.sh dot/tests/*.sh
       - name: Run repository checks
         run: ./scripts/check.sh
       - name: Validate Brewfile syntax

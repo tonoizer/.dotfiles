@@ -2,7 +2,6 @@
 set -euo pipefail
 
 # CLI entry point: resolve the repository root, load the libraries, and dispatch.
-# Keeping path discovery here lets setup.sh and a direct `dot/bin/dot` call share one implementation.
 dot_bin_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOT_ROOT="$(cd "$dot_bin_dir/../.." && pwd)"
 DOT_LIB="$DOT_ROOT/dot/lib"

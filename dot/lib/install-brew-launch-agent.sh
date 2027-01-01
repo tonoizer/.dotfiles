@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Internal configuration helper: install the user's weekly Homebrew launchd job.
-# The label and ~/.local/bin symlink stay stable so existing Macs do not grow a second weekly job.
+# Install the weekly Homebrew launchd job. Label and ~/.local/bin path stay stable.
 config_file="${1:?config file is required}"
-repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_dir="$(cd "$script_dir/../.." && pwd)"
+maintenance_script="$repo_dir/dot/lib/brew-maintenance.sh"
 # shellcheck source=/dev/null
 source "$config_file"
 
@@ -27,15 +28,15 @@ log_dir="$HOME/Library/Logs/mac-bootstrap"
 plist="$agent_dir/$label.plist"
 mkdir -p "$agent_dir" "$log_dir" "$HOME/.local/bin"
 
-ln -sf "$repo_dir/scripts/brew-maintenance.sh" "$HOME/.local/bin/mac-bootstrap-brew-maintenance"
-chmod +x "$repo_dir/scripts/brew-maintenance.sh"
+ln -sf "$maintenance_script" "$HOME/.local/bin/mac-bootstrap-brew-maintenance"
+chmod +x "$maintenance_script"
 
 cat > "$plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>$label</string>
-  <key>ProgramArguments</key><array><string>$repo_dir/scripts/brew-maintenance.sh</string></array>
+  <key>ProgramArguments</key><array><string>$maintenance_script</string></array>
   <key>StartCalendarInterval</key><dict>
     <key>Weekday</key><integer>$BREW_UPDATE_WEEKDAY</integer>
     <key>Hour</key><integer>$BREW_UPDATE_HOUR</integer>

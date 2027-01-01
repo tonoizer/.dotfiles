@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Repository validation helper: share shell, ShellCheck, and Brewfile checks between local use and CI.
-# Machine health belongs to `dot doctor`; this script stays runnable on a clean checkout.
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 required_skills=(
@@ -14,12 +12,12 @@ required_skills=(
 )
 
 shell_files=(
-  "$repo_dir/setup.sh"
   "$repo_dir/dot/bin/dot"
-  "$repo_dir/scripts/"*.sh
+  "$repo_dir/scripts/check.sh"
   "$repo_dir/dot/lib/"*.sh
   "$repo_dir/dot/lib/components/"*.sh
-  "$repo_dir/.agents/skills/issue-triage/scripts/github-activity.sh"
+  "$repo_dir/dot/tests/"*.sh
+  "$repo_dir/home/.agents/skills/issue-triage/scripts/github-activity.sh"
 )
 
 for script in "${shell_files[@]}"; do
@@ -46,28 +44,56 @@ if command -v brew >/dev/null 2>&1; then
   brew bundle list --all --file "$repo_dir/packages/bundle" >/dev/null
 fi
 
-expected_skills_link="../.agents/skills"
-for link in "$repo_dir/.cursor/skills" "$repo_dir/.claude/skills"; do
-  if [[ ! -L "$link" ]]; then
-    echo "$link must be a directory symlink to $expected_skills_link." >&2
-    exit 1
-  fi
-  actual_link="$(readlink "$link")"
-  if [[ "$actual_link" != "$expected_skills_link" ]]; then
-    echo "$link points to $actual_link, expected $expected_skills_link." >&2
+for leftover in \
+  "$repo_dir/.agents" \
+  "$repo_dir/.claude" \
+  "$repo_dir/.cursor" \
+  "$repo_dir/setup.sh" \
+  "$repo_dir/scripts/install-skills.sh" \
+  "$repo_dir/CHANGELOG.md" \
+  "$repo_dir/SECURITY.md" \
+  "$repo_dir/THIRD_PARTY_NOTICES.md" \
+  "$repo_dir/version.txt" \
+  "$repo_dir/release-please-config.json" \
+  "$repo_dir/.release-please-manifest.json" \
+  "$repo_dir/.github/workflows/release-please.yml"
+do
+  if [[ -e "$leftover" || -L "$leftover" ]]; then
+    echo "Obsolete path still present: $leftover" >&2
     exit 1
   fi
 done
 
+if grep -R -n -E 'release-please|version\.txt' \
+  "$repo_dir/.github" \
+  "$repo_dir/dot" \
+  "$repo_dir/README.md" \
+  "$repo_dir/AGENTS.md" \
+  "$repo_dir/config.env.example" \
+  >/dev/null 2>&1; then
+  echo "Stale release-please or version.txt reference found." >&2
+  exit 1
+fi
+
+if ! grep -q 'com.kevinbeier.mac-bootstrap.brew-maintenance' "$repo_dir/dot/lib/common.sh"; then
+  echo "LaunchAgent label must stay com.kevinbeier.mac-bootstrap.brew-maintenance." >&2
+  exit 1
+fi
+if ! grep -q 'mac-bootstrap-brew-maintenance' "$repo_dir/dot/lib/common.sh"; then
+  echo "Maintenance binary path must stay ~/.local/bin/mac-bootstrap-brew-maintenance." >&2
+  exit 1
+fi
+
+skills_root="$repo_dir/home/.agents/skills"
 for skill in "${required_skills[@]}"; do
-  if [[ ! -f "$repo_dir/.agents/skills/$skill/SKILL.md" ]]; then
-    echo "Missing skill: .agents/skills/$skill/SKILL.md" >&2
+  if [[ ! -f "$skills_root/$skill/SKILL.md" ]]; then
+    echo "Missing skill: home/.agents/skills/$skill/SKILL.md" >&2
     exit 1
   fi
 done
 
 extra_skill=""
-for skill_dir in "$repo_dir/.agents/skills/"*; do
+for skill_dir in "$skills_root/"*; do
   [[ -d "$skill_dir" ]] || continue
   skill_name="$(basename "$skill_dir")"
   keep=0
@@ -83,13 +109,15 @@ for skill_dir in "$repo_dir/.agents/skills/"*; do
   fi
 done
 if [[ -n "$extra_skill" ]]; then
-  echo "Unexpected skill in .agents/skills: $extra_skill" >&2
+  echo "Unexpected skill in home/.agents/skills: $extra_skill" >&2
   exit 1
 fi
 
-if [[ -d "$repo_dir/.claude/commands" ]]; then
+if [[ -d "$repo_dir/.claude/commands" || -d "$repo_dir/home/.claude/commands" ]]; then
   echo "Do not vendor .claude/commands; skills are the source of truth." >&2
   exit 1
 fi
+
+"$repo_dir/dot/tests/run.sh"
 
 echo "Bootstrap checks passed."
