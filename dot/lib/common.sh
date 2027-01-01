@@ -18,7 +18,13 @@ DOT_MAINTENANCE_LINK="$HOME/.local/bin/mac-bootstrap-brew-maintenance"
 # shellcheck disable=SC2034
 DOT_AGENT_SKILLS_SOURCE="$DOT_ROOT/home/.agents/skills"
 # shellcheck disable=SC2034
-DOT_COMPONENT_ORDER="homebrew apt github git brew-maintenance agent-skills"
+DOT_GIT_CONFIG_SOURCE="$DOT_ROOT/home/.config/git/config"
+# shellcheck disable=SC2034
+DOT_GIT_IGNORE_SOURCE="$DOT_ROOT/home/.config/git/ignore"
+# shellcheck disable=SC2034
+DOT_MACOS_DEFAULTS_FILE="$DOT_ROOT/home/.config/macos/defaults.conf"
+# shellcheck disable=SC2034
+DOT_COMPONENT_ORDER="homebrew apt github git macos-defaults brew-maintenance agent-skills"
 
 dot_info() {
   printf '%s\n' "$*"
@@ -52,6 +58,9 @@ dot_component_supported() {
     github|git|agent-skills)
       return 0
       ;;
+    macos-defaults)
+      dot_is_darwin
+      ;;
     *)
       return 1
       ;;
@@ -73,4 +82,37 @@ dot_component_fn() {
   local underscored
   underscored="$(printf '%s' "$name" | tr '-' '_')"
   printf 'component_%s_%s' "$underscored" "$phase"
+}
+
+# Replace dest with a symlink to source. Existing files and links are removed.
+dot_link_file() {
+  local source="$1"
+  local dest="$2"
+
+  if [[ ! -e "$source" && ! -L "$source" ]]; then
+    dot_error "Missing link source: $source"
+    return 1
+  fi
+
+  mkdir -p "$(dirname "$dest")"
+  if [[ -L "$dest" && "$(readlink "$dest")" == "$source" ]]; then
+    return 0
+  fi
+
+  rm -rf "$dest"
+  ln -s "$source" "$dest"
+}
+
+dot_require_link() {
+  local source="$1"
+  local dest="$2"
+
+  if [[ ! -L "$dest" ]]; then
+    dot_error "Missing symlink: $dest"
+    return 1
+  fi
+  if [[ "$(readlink "$dest")" != "$source" ]]; then
+    dot_error "$dest does not link to $source"
+    return 1
+  fi
 }

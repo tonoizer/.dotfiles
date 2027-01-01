@@ -10,6 +10,8 @@ source "$DOT_LIB/components/apt.sh"
 source "$DOT_LIB/components/github.sh"
 # shellcheck source=components/git.sh disable=SC1091
 source "$DOT_LIB/components/git.sh"
+# shellcheck source=components/macos-defaults.sh disable=SC1091
+source "$DOT_LIB/components/macos-defaults.sh"
 # shellcheck source=components/brew-maintenance.sh disable=SC1091
 source "$DOT_LIB/components/brew-maintenance.sh"
 # shellcheck source=components/agent-skills.sh disable=SC1091
@@ -29,7 +31,7 @@ Options for init, update, and doctor:
   --only <comp1,comp2>   Run only the named components
   --skip <comp1,comp2>   Skip the named components
 
-Components: homebrew, apt, github, git, brew-maintenance, agent-skills
+Components: homebrew, apt, github, git, macos-defaults, brew-maintenance, agent-skills
 EOF
 }
 
