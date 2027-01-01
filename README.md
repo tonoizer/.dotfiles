@@ -15,7 +15,7 @@ cp config.env.example config.env
 
 ## What `dot init` installs
 
-- `homebrew` packages from `packages/bundle`
+- `homebrew` packages from `Brewfile`
 - `github` CLI authentication check for `github.com`
 - `git` identity from ignored `config.env`
 - `brew-maintenance` weekly LaunchAgent `com.kevinbeier.mac-bootstrap.brew-maintenance`
@@ -25,4 +25,4 @@ cp config.env.example config.env
 
 - `dot/` — CLI (`init`, `update`, `doctor`)
 - `home/` — files linked into `$HOME`
-- `packages/` — Homebrew Brewfile
+- `Brewfile` — Homebrew packages

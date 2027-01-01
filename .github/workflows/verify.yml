@@ -24,6 +24,6 @@ jobs:
       - name: Run repository checks
         run: ./scripts/check.sh
       - name: Validate Brewfile syntax
-        run: ruby -c packages/bundle
+        run: ruby -c Brewfile
       - name: Verify declared Homebrew dependencies
-        run: brew bundle list --all --file packages/bundle
+        run: brew bundle list --all --file Brewfile

@@ -31,17 +31,17 @@ else
   exit 1
 fi
 
-if [[ ! -f "$repo_dir/packages/bundle" ]]; then
-  echo "Missing packages/bundle." >&2
+if [[ ! -f "$repo_dir/Brewfile" ]]; then
+  echo "Missing Brewfile." >&2
   exit 1
 fi
 
 if command -v ruby >/dev/null 2>&1; then
-  ruby -c "$repo_dir/packages/bundle" >/dev/null
+  ruby -c "$repo_dir/Brewfile" >/dev/null
 fi
 
 if command -v brew >/dev/null 2>&1; then
-  brew bundle list --all --file "$repo_dir/packages/bundle" >/dev/null
+  brew bundle list --all --file "$repo_dir/Brewfile" >/dev/null
 fi
 
 for leftover in \
@@ -56,7 +56,8 @@ for leftover in \
   "$repo_dir/version.txt" \
   "$repo_dir/release-please-config.json" \
   "$repo_dir/.release-please-manifest.json" \
-  "$repo_dir/.github/workflows/release-please.yml"
+  "$repo_dir/.github/workflows/release-please.yml" \
+  "$repo_dir/packages"
 do
   if [[ -e "$leftover" || -L "$leftover" ]]; then
     echo "Obsolete path still present: $leftover" >&2
